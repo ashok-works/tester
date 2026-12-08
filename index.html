@@ -88,6 +88,37 @@ button[aria-pressed="true"]{background:#ff3da5;color:#24104f}
 .result.full>*{flex-shrink:0}
 .result.full>iframe{flex:1;height:auto!important;min-height:200px}
 .result.full textarea{height:70vh}
+.game{white-space:normal;text-align:center}
+.game canvas,.game .cells{margin:8px auto}
+.game .row{justify-content:center}
+.cells{display:grid;gap:8px;width:100%}
+.cells button{aspect-ratio:1;border-radius:12px;padding:0;min-width:0;font-size:clamp(20px,6vw,30px);font-weight:700}
+.cells button:hover{transform:none}
+.result.full .game canvas{max-width:min(100%,75vh)!important}
+/* party layer */
+.logo span{animation:wiggle 2.4s ease-in-out infinite}
+.ico{display:inline-block;font-size:34px;line-height:1;margin-bottom:8px;animation:bob 2.2s ease-in-out infinite}
+.item:nth-child(3n+2) .ico{animation-delay:-.7s}.item:nth-child(3n) .ico{animation-delay:-1.4s}
+.item:hover .ico{animation:spin .7s ease}
+.panel{animation:rise .45s ease backwards}
+#view h2{display:inline-block;background:linear-gradient(90deg,#ff3da5,#6a2cff,#00a6c8,#ff7a00,#ff3da5) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+button.go{background:linear-gradient(90deg,#6a2cff,#c2187a,#6a2cff,#c2187a) 0 0/300% 100%;color:#fff;animation:shine 3s linear infinite}
+.game>p:first-child{display:inline-block;background:#ffd60a;color:#24104f;font-weight:800;border:3px solid #24104f;border-radius:99px;padding:6px 18px}
+.game canvas{border:4px solid #ff3da5;animation:glow 4s linear infinite}
+.game button{background:#8be9ff;color:#24104f;border-color:#24104f;box-shadow:0 4px 0 #24104f}
+.game button:nth-child(3n+2){background:#ff9ed2}.game button:nth-child(3n){background:#c6ff3d}
+.game button:active{transform:translateY(4px);box-shadow:none}
+.cells button{animation:pop .4s backwards}
+.cells button:nth-child(4n+2){animation-delay:.06s}.cells button:nth-child(4n+3){animation-delay:.12s}.cells button:nth-child(4n){animation-delay:.18s}
+.cells button.boing{animation:boing .35s}
+.bit{position:fixed;top:-14px;width:10px;height:14px;z-index:40;pointer-events:none}
+@keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(5deg) scale(1.08)}}
+@keyframes bob{50%{transform:translateY(-6px) rotate(8deg)}}
+@keyframes spin{to{transform:rotate(360deg) }}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}}
+@keyframes shine{to{background-position:300% 0}}
+@keyframes glow{0%,100%{border-color:#ff3da5;box-shadow:0 0 18px #ff3da5}33%{border-color:#8be9ff;box-shadow:0 0 18px #8be9ff}66%{border-color:#c6ff3d;box-shadow:0 0 18px #c6ff3d}}
+@keyframes boing{40%{transform:scale(1.15) rotate(6deg)}}
 </style>
 <div class="wrap">
 <header><a class="logo" href="#home">Ashok<span>Kits</span></a><button id="theme">Light / dark</button></header>
@@ -99,7 +130,7 @@ button[aria-pressed="true"]{background:#ff3da5;color:#24104f}
   <p>Work with images, PDFs, text and numbers right in your browser. Your files are not uploaded, and there is no sign-up.</p>
   <input id="q" type="search" placeholder="Search tools (press /)" aria-label="Search tools">
  </div>
- <div class="ribbon" aria-hidden="true"><div>IMAGES ★ PDF ★ TEXT ★ CODE ★ QR ★ EMI ★ GST ★ FREE ★ IMAGES ★ PDF ★ TEXT ★ CODE ★ QR ★ EMI ★ GST ★ FREE ★ IMAGES ★ PDF ★ TEXT ★ CODE ★ QR ★ EMI ★ GST ★ FREE ★ </div><div>IMAGES ★ PDF ★ TEXT ★ CODE ★ QR ★ EMI ★ GST ★ FREE ★ IMAGES ★ PDF ★ TEXT ★ CODE ★ QR ★ EMI ★ GST ★ FREE ★ IMAGES ★ PDF ★ TEXT ★ CODE ★ QR ★ EMI ★ GST ★ FREE ★ </div></div>
+ <div class="ribbon" aria-hidden="true"><div>IMAGES ★ PDF ★ TEXT ★ CODE ★ GAMES ★ QR ★ EMI ★ GST ★ FREE ★ IMAGES ★ PDF ★ TEXT ★ CODE ★ GAMES ★ QR ★ EMI ★ GST ★ FREE ★ IMAGES ★ PDF ★ TEXT ★ CODE ★ GAMES ★ QR ★ EMI ★ GST ★ FREE ★ </div><div>IMAGES ★ PDF ★ TEXT ★ CODE ★ GAMES ★ QR ★ EMI ★ GST ★ FREE ★ IMAGES ★ PDF ★ TEXT ★ CODE ★ GAMES ★ QR ★ EMI ★ GST ★ FREE ★ IMAGES ★ PDF ★ TEXT ★ CODE ★ GAMES ★ QR ★ EMI ★ GST ★ FREE ★ </div></div>
  <div class="row" id="cats"></div>
  <div class="grid" id="grid"></div>
 </section>
@@ -143,9 +174,9 @@ function calc(box,fields,fn){
   nodes.forEach(n=>n.oninput=run);run();
 }
 function fileInput(accept,multiple){return el('input',{type:'file',accept,multiple})}
-async function toCanvas(file,width){
+async function toCanvas(file,width,clear){
   const img=await createImageBitmap(file),w=width||img.width,c=el('canvas',{width:w,height:Math.max(1,Math.round(img.height*w/img.width))});
-  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c;
+  const x=c.getContext('2d');x.fillStyle='#fff';if(!clear)x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c;
 }
 const toBlob=(c,type,q)=>new Promise(r=>c.toBlob(r,type,q));
 const kb=n=>(n/1024).toFixed(1)+' KB';
@@ -156,8 +187,8 @@ function imageTool(box,mode){
   box.append(el('div',{className:'row'},field('Image',f),extra),button(mode==='compress'?'Compress':mode==='resize'?'Resize':'Convert',async()=>{
     const file=f.files[0];if(!file){out.textContent='Choose an image first.';return}
     if(mode==='resize'&&!(+w.value>=1&&+w.value<=10000))throw new Error('enter a width from 1 to 10000.');
-    const c=await toCanvas(file,mode==='resize'?Math.round(+w.value):0);
-    const type='image/'+(mode==='convert'?t.value:'jpeg');
+    const type=mode==='convert'?'image/'+t.value:mode==='resize'&&/png|webp/.test(file.type)?file.type:'image/jpeg';
+    const c=await toCanvas(file,mode==='resize'?Math.round(+w.value):0,type!=='image/jpeg');
     const b=await toBlob(c,type,mode==='compress'?Math.min(100,Math.max(10,+q.value))/100:.92);
     const ext=b.type.split('/')[1];
     out.replaceChildren(`${kb(file.size)} → ${kb(b.size)} (${c.width} × ${c.height})`,el('img',{src:URL.createObjectURL(b),alt:'Result'}),button('Download image',()=>save(b,'ashokkits.'+ext.replace('jpeg','jpg')),out));
@@ -244,12 +275,158 @@ function pyRunner(box){
   };
   box.append(field('Input for input(), one value per line',stdin),el('div',{className:'row'},el('button',{className:'go',textContent:'Run Python',onclick:run}),el('button',{textContent:'Stop',onclick:()=>{stop();note.textContent='Stopped.'}})),note,out);
 }
-function javaPad(box){
-  const i=codeArea(box,'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from AshokKits");\n    }\n}');
-  const c=el('button',{className:'go',textContent:'Copy code',onclick:()=>copy(i.value,c)});
-  box.append(el('p',{textContent:'Java does not run on AshokKits yet. Write your code here, copy it, then paste and run it in the free OneCompiler site.'}),
-   el('div',{className:'row'},c,el('a',{href:'https://onecompiler.com/java',target:'_blank',rel:'noopener',textContent:'Open OneCompiler (Java) ↗'})));
+const JSWORKER=`const show=v=>{if(typeof v==='string')return v;if(v instanceof Error)return String(v);try{return JSON.stringify(v)??String(v)}catch(e){return String(v)}};
+let n=0;const send=(...a)=>{if(n++<500)postMessage({out:a.map(show).join(' ').slice(0,5000)})};
+for(const k of ['log','info','warn','error','debug','table'])console[k]=send;
+onerror=m=>{send(String(m));return true};
+onunhandledrejection=e=>send('Error: '+show(e.reason));
+onmessage=async e=>{try{await new (Object.getPrototypeOf(async()=>{}).constructor)(e.data)();postMessage({done:1})}catch(x){send(String(x));postMessage({done:1})}}`;
+function jsRunner(box){
+  const i=codeArea(box,'const prices = [120, 80, 250];\nconst total = prices.reduce((a, b) => a + b, 0);\nconsole.log("Total: ₹" + total);');
+  const out=el('div',{className:'out'}),note=el('div',{className:'out'});
+  let w,timer;
+  const stop=()=>{clearTimeout(timer);if(w){w.terminate();w=null}};
+  const run=()=>{
+    stop();stopRun=stop;out.textContent='';
+    if(/^\s*(import\s+javax?\.|public\s+(final\s+)?class\s)/m.test(i.value)){note.textContent='This looks like Java, not JavaScript. This runner cannot run Java. Run it on your computer with a JDK.';return}
+    note.textContent='Running…';
+    w=new Worker(URL.createObjectURL(new Blob([JSWORKER],{type:'text/javascript'})));
+    w.onmessage=({data:d})=>{if(d.out!==undefined)out.textContent+=d.out+'\n';if(d.done)note.textContent='Finished.'};
+    w.onerror=e=>{note.textContent='Error: '+e.message};
+    w.postMessage(i.value);
+    timer=setTimeout(()=>{stop();if(note.textContent==='Running…')note.textContent='Stopped after 10 seconds. Check for a loop that never ends.'},10000);
+  };
+  box.append(el('div',{className:'row'},el('button',{className:'go',textContent:'Run JavaScript',onclick:run}),el('button',{textContent:'Stop',onclick:()=>{stop();note.textContent='Stopped.'}})),note,out);
 }
+
+const BRICK="\u003c!DOCTYPE html>\n\u003cbody style=\"margin:0;background:#190a38;text-align:center\">\n\u003ccanvas id=\"c\" width=\"480\" height=\"360\" style=\"max-width:100%;max-height:100vh;touch-action:none\">\u003c/canvas>\n\u003cscript>\nconst c = document.getElementById('c'), g = c.getContext('2d'), keys = {};\nlet paddle, ball, bricks, score, state;\n\nfunction reset() {\n  paddle = 200; score = 0; state = 'ready';\n  ball = { x: 240, y: 320, dx: 3, dy: -3 };\n  bricks = [];\n  for (let r = 0; r \u003c 4; r++)\n    for (let k = 0; k \u003c 8; k++)\n      bricks.push({ x: 8 + k * 58, y: 40 + r * 22, color: ['#ff3da5','#ffd60a','#8be9ff','#c6ff3d'][r] });\n}\n\nfunction start() {\n  if (state === 'won' || state === 'lost') reset();\n  state = 'play';\n}\n\nonkeydown = e => {\n  keys[e.code] = true;\n  if (['Space','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();\n  if (e.code === 'Space') start();\n};\nonkeyup = e => keys[e.code] = false;\nc.onpointerdown = c.onpointermove = e => {\n  const box = c.getBoundingClientRect();\n  paddle = (e.clientX - box.left) * 480 / box.width - 40;\n  if (e.type === 'pointerdown') start();\n};\n\nfunction update() {\n  if (keys.ArrowLeft || keys.KeyA) paddle -= 6;\n  if (keys.ArrowRight || keys.KeyD) paddle += 6;\n  paddle = Math.max(0, Math.min(400, paddle));\n  if (state !== 'play') return;\n\n  ball.x += ball.dx; ball.y += ball.dy;\n  if (ball.x \u003c 6 || ball.x > 474) ball.dx *= -1;\n  if (ball.y \u003c 6) ball.dy *= -1;\n  if (ball.dy > 0 && ball.y > 328 && ball.y \u003c 340 && ball.x > paddle - 6 && ball.x \u003c paddle + 86) {\n    ball.dy *= -1;\n    ball.dx = (ball.x - paddle - 40) / 10;\n  }\n  const hit = bricks.findIndex(b => ball.x > b.x && ball.x \u003c b.x + 52 && ball.y > b.y && ball.y \u003c b.y + 16);\n  if (hit >= 0) { bricks.splice(hit, 1); ball.dy *= -1; score += 10; }\n  if (!bricks.length) state = 'won';\n  if (ball.y > 360) state = 'lost';\n}\n\nfunction draw() {\n  g.clearRect(0, 0, 480, 360);\n  bricks.forEach(b => { g.fillStyle = b.color; g.fillRect(b.x, b.y, 52, 16); });\n  g.fillStyle = '#fff';\n  g.fillRect(paddle, 334, 80, 10);\n  g.beginPath(); g.arc(ball.x, ball.y, 6, 0, 7); g.fill();\n  g.font = '18px sans-serif'; g.textAlign = 'left';\n  g.fillText('Score: ' + score, 10, 24);\n  if (state !== 'play') {\n    g.textAlign = 'center';\n    const text = state === 'ready' ? 'Press Space to start' : state === 'won' ? 'You win! Press Space' : 'Game over. Press Space';\n    g.fillText(text, 240, 220);\n  }\n}\n\n// fixed 60 steps per second on any screen\nreset();\nsetInterval(() => { update(); draw(); }, 1000 / 60);\n\u003c/script>\n";
+function brickGame(box){
+  const f=el('iframe',{title:'Brick Breaker game'});f.setAttribute('sandbox','allow-scripts');f.style.cssText='width:100%;height:380px;border:0;border-radius:10px;background:#190a38';
+  const start=()=>{f.onload=()=>{f.onload=null;f.focus()};f.srcdoc=BRICK};
+  box.append(el('p',{textContent:'Click inside the game, then press Space. Move with arrow keys, A and D, your mouse or your finger.'}),el('div',{className:'row'},el('button',{className:'go',textContent:'Restart game',onclick:start})),f);
+  f.srcdoc=BRICK;
+}
+
+/* games */
+function gameShell(box,help,setup){
+  const stage=el('div',{className:'out game'});let clean=()=>{};
+  const start=()=>{clean();stage.replaceChildren();document.activeElement?.blur();
+    const timers=[],offs=[];
+    const g={stage,
+      every:(ms,fn)=>{const t=setInterval(fn,ms);timers.push(t);return t},
+      later:(ms,fn)=>timers.push(setTimeout(fn,ms)),
+      key:fn=>{const h=e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(fn(e.key.length===1?e.key.toLowerCase():e.key))e.preventDefault()};addEventListener('keydown',h);offs.push(()=>removeEventListener('keydown',h))},
+      status:el('p'),button:(text,fn)=>el('button',{type:'button',textContent:text,onclick:e=>{e.currentTarget.blur();fn(e)}})};
+    clean=()=>{timers.forEach(t=>{clearInterval(t);clearTimeout(t)});offs.forEach(f=>f())};
+    stopRun=()=>clean();
+    stage.append(g.status);setup(g);stage.append(el('div',{className:'row'},g.button('Play again',start)));
+  };
+  box.append(el('p',{textContent:help}),el('div',{className:'row'},el('button',{className:'go',textContent:'New game',onclick:start})),stage);
+  start();
+}
+const canvas=(w,h)=>{const c=el('canvas',{width:w,height:h});c.style.cssText='background:#190a38;border-radius:12px;touch-action:none;width:100%;max-width:'+w+'px';return[c,c.getContext('2d')]};
+const cells=(n,cols)=>{const d=el('div',{className:'cells'});d.style.gridTemplateColumns=`repeat(${cols},1fr)`;d.style.maxWidth=cols*84+'px';const list=Array.from({length:n},()=>el('button',{type:'button'}));d.append(...list);return[d,list]};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const DIRS={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+function pad(g,press,extra){return el('div',{className:'row'},...[['←','ArrowLeft'],['↑','ArrowUp'],['↓','ArrowDown'],['→','ArrowRight'],...(extra||[])].map(([t,k])=>{const b=g.button(t,()=>press(k));b.ariaLabel=k===' '?'Start':k.replace('Arrow','Move ');return b}))}
+
+function snake(g){
+  const N=18,[c,x]=canvas(360,360);
+  let body=[[8,9],[7,9],[6,9]],dir=[1,0],next=dir,food,running=false,over=false,score=0;
+  const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+  const place=()=>{do food=[rand(N),rand(N)];while(body.some(p=>same(p,food)))};
+  const draw=()=>{x.clearRect(0,0,360,360);x.fillStyle='#ff3da5';x.fillRect(food[0]*20+3,food[1]*20+3,14,14);
+    body.forEach((p,i)=>{x.fillStyle=i?'#c6ff3d':'#ffd60a';x.fillRect(p[0]*20+1,p[1]*20+1,18,18)});
+    g.status.textContent=over?`Game over. Score ${score}. Press Space or Play again.`:running?`Score ${score}`:'Press Space to start.'};
+  const press=k=>{
+    if(k===' '){if(!over)running=true;else g.stage.querySelector('.row:last-child button').click();draw();return true}
+    const d=DIRS[k];if(!d)return false;
+    if(d[0]!==-dir[0]||d[1]!==-dir[1])next=d;return true};
+  g.key(press);
+  g.every(130,()=>{if(!running)return;dir=next;
+    const h=[body[0][0]+dir[0],body[0][1]+dir[1]],eat=same(h,food);
+    if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||(eat?body:body.slice(0,-1)).some(p=>same(p,h))){running=false;over=true}
+    else{body.unshift(h);if(eat){score++;place()}else body.pop()}
+    draw()});
+  g.stage.append(c,pad(g,press,[['Start',' ']]));place();draw();
+}
+function pong(g){
+  const [c,x]=canvas(480,320),keys={};
+  let me=130,cpu=130,ball,mine=0,theirs=0,running=false;
+  const serve=d=>ball={x:240,y:160,dx:4*d,dy:rand(2)?2.5:-2.5};serve(1);
+  const draw=()=>{x.clearRect(0,0,480,320);x.fillStyle='#8be9ff';x.fillRect(10,me,10,60);x.fillStyle='#ff3da5';x.fillRect(460,cpu,10,60);x.fillStyle='#ffd60a';x.beginPath();x.arc(ball.x,ball.y,7,0,7);x.fill();
+    g.status.textContent=`You ${mine} : ${theirs} Computer. `+(mine>=5?'You win!':theirs>=5?'Computer wins.':running?'':'Press Space or tap the board.')};
+  const go=()=>{if(mine<5&&theirs<5)running=true};
+  g.key(k=>{if(k===' '){go();return true}const d=DIRS[k];if(d&&d[1]){me=Math.max(0,Math.min(260,me+d[1]*28));return true}return false});
+  c.onpointerdown=c.onpointermove=e=>{const r=c.getBoundingClientRect();me=Math.max(0,Math.min(260,(e.clientY-r.top)*320/r.height-30));if(e.type==='pointerdown')go()};
+  g.every(16,()=>{
+    if(running){
+      ball.x+=ball.dx;ball.y+=ball.dy;
+      if(ball.y<7||ball.y>313)ball.dy*=-1;
+      cpu=Math.max(0,Math.min(260,cpu+Math.max(-2.8,Math.min(2.8,ball.y-30-cpu))));
+      const hit=p=>{ball.dx*=-1.04;ball.dy=(ball.y-p-30)/7};
+      if(ball.dx<0&&ball.x<27&&ball.x>10&&ball.y>me-7&&ball.y<me+67)hit(me);
+      if(ball.dx>0&&ball.x>453&&ball.x<470&&ball.y>cpu-7&&ball.y<cpu+67)hit(cpu);
+      if(ball.x<0){theirs++;running=false;serve(1)}
+      if(ball.x>480){mine++;running=false;serve(-1)}
+    }
+    draw()});
+  g.stage.append(c);draw();
+}
+function ticTacToe(g){
+  const [d,b]=cells(9,3),board=Array(9).fill(''),L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let over=false;
+  const won=p=>L.some(l=>l.every(i=>board[i]===p));
+  const put=(i,p)=>{board[i]=p;b[i].textContent=p;
+    if(won(p)){over=true;g.status.textContent=p==='X'?'You win!':'Computer wins.'}
+    else if(board.every(Boolean)){over=true;g.status.textContent='Draw.'}};
+  const spot=p=>{for(const l of L){const e=l.filter(i=>!board[i]);if(e.length===1&&l.filter(i=>board[i]===p).length===2)return e[0]}};
+  let busy=false;
+  b.forEach((btn,i)=>{btn.ariaLabel='Square '+(i+1);btn.onclick=()=>{if(over||busy||board[i])return;put(i,'X');if(over)return;busy=true;
+    g.later(300,()=>{const free=board.map((v,j)=>v?-1:j).filter(j=>j>=0);put(spot('O')??spot('X')??(board[4]?free[rand(free.length)]:4),'O');busy=false})}});
+  g.status.textContent='You are X. Tap a square.';g.stage.append(d);
+}
+function memory(g){
+  const faces=shuffle(['🍎','🍌','🍇','🥭','🍉','🍓','🥝','🍍'].flatMap(f=>[f,f])),[d,b]=cells(16,4);
+  let open=[],found=0,moves=0,lock=false;
+  b.forEach((btn,i)=>{btn.ariaLabel='Card '+(i+1);btn.onclick=()=>{if(lock||btn.textContent)return;btn.textContent=faces[i];btn.ariaLabel=faces[i];open.push(i);
+    if(open.length<2)return;moves++;const[p,q]=open;open=[];
+    if(faces[p]===faces[q]){found++;g.status.textContent=found===8?`All pairs found in ${moves} moves!`:`Moves: ${moves}`}
+    else{lock=true;g.status.textContent=`Moves: ${moves}`;g.later(700,()=>{for(const j of[p,q]){b[j].textContent='';b[j].ariaLabel='Card '+(j+1)}lock=false})}}});
+  g.status.textContent='Find the 8 pairs.';g.stage.append(d);
+}
+function slideRow(row){const v=row.filter(Boolean),out=[];let pts=0;for(let i=0;i<v.length;i++){if(v[i]===v[i+1]){out.push(v[i]*2);pts+=v[i]*2;i++}else out.push(v[i])}while(out.length<4)out.push(0);return[out,pts]}
+function merge(g){
+  const [d,b]=cells(16,4),v=Array(16).fill(0);let score=0;
+  const add=()=>{const f=v.map((n,i)=>n?-1:i).filter(i=>i>=0);if(f.length)v[f[rand(f.length)]]=rand(10)?2:4};
+  const stuck=()=>v.every((n,i)=>n&&(i%4===3||v[i+1]!==n)&&(i>11||v[i+4]!==n));
+  const draw=()=>{b.forEach((c,i)=>{c.textContent=v[i]||'';c.style.background=v[i]?`hsl(${(Math.log2(v[i])*47)%360} 90% 75%)`:'';c.style.color=v[i]?'#24104f':''});
+    g.status.textContent=`Score ${score}. `+(stuck()?'No moves left.':v.some(n=>n>=2048)?'You made 2048!':'Join equal numbers.')};
+  const press=k=>{const m=DIRS[k];if(!m)return false;let changed=false;
+    for(let n=0;n<4;n++){const ids=[0,1,2,3].map(i=>m[0]?n*4+(m[0]<0?i:3-i):(m[1]<0?i:3-i)*4+n);
+      const[row,pts]=slideRow(ids.map(i=>v[i]));score+=pts;ids.forEach((id,i)=>{if(v[id]!==row[i])changed=true;v[id]=row[i]})}
+    if(changed){add();draw()}return true};
+  g.key(press);g.stage.append(d,pad(g,press));add();add();draw();
+}
+function mole(g){
+  const [d,b]=cells(9,3);let score=0,time=30,at=-1,playing=false;
+  const show=()=>{if(at>=0)b[at].textContent='';at=(at+1+rand(8))%9;b[at].textContent='🐹'};
+  const text=()=>g.status.textContent=`Score ${score} · ${time}s left`;
+  b.forEach((c,i)=>{c.ariaLabel='Hole '+(i+1);c.onclick=()=>{if(playing&&i===at&&c.textContent){score++;c.textContent='';text()}}});
+  const begin=g.button('Start',()=>{if(playing||!time)return;playing=true;begin.hidden=true;show();text();
+    g.every(800,()=>{if(playing)show()});
+    g.every(1000,()=>{if(!playing)return;time--;text();if(!time){playing=false;b[at].textContent='';g.status.textContent=`Time up! You hit ${score}.`}})});
+  g.status.textContent='Press Start, then tap the mole.';g.stage.append(begin,d);
+}
+function rps(g){
+  const icons={Rock:'✊',Paper:'✋',Scissors:'✌️'},beats={Rock:'Scissors',Paper:'Rock',Scissors:'Paper'},names=Object.keys(icons);
+  let me=0,cpu=0;const out=el('p');
+  g.stage.append(el('div',{className:'row'},...names.map(n=>g.button(icons[n]+' '+n,()=>{const c=names[rand(3)];
+    const r=c===n?'Draw':beats[n]===c?'You win this round':'Computer wins this round';if(beats[n]===c)me++;else if(c!==n)cpu++;
+    out.textContent=`You: ${icons[n]}  Computer: ${icons[c]}. ${r}.`;g.status.textContent=`You ${me} : ${cpu} Computer`}))),out);
+  g.status.textContent='Pick one.';
+}
+const play=(help,setup)=>box=>gameShell(box,help,setup);
 
 const TOOLS=[
 ['image-compress','Image','Image compressor','Make photos smaller',b=>imageTool(b,'compress')],
@@ -263,7 +440,15 @@ const TOOLS=[
 ['clean-lines','Text','Line cleaner','Remove duplicates or sort lines',b=>textTool(b,'mango\napple\nmango\nbanana',[['Remove duplicates',s=>[...new Set(s.split('\n'))].join('\n')],['Sort A to Z',s=>s.split('\n').sort((a,c)=>a.localeCompare(c)).join('\n')]])],
 ['run-html','Developer','HTML runner','Write HTML, CSS and JS, see it live',htmlRunner],
 ['run-python','Developer','Python runner','Run Python in your browser',pyRunner],
-['java-editor','Developer','Java editor','Write Java, run it on OneCompiler',javaPad],
+['run-js','Developer','JavaScript runner','Run JavaScript and see the output',jsRunner],
+['brick-breaker','Games','Brick Breaker','Break all the bricks',brickGame],
+['snake','Games','Snake','Eat, grow, do not crash',play('Press Space to start. Steer with arrow keys, WASD or the buttons.',snake)],
+['pong','Games','Paddle Duel','First to 5 beats the computer',play('Move with the up and down arrows, W and S, your mouse or finger.',pong)],
+['tic-tac-toe','Games','Tic Tac Toe','Three in a row against the computer',play('Get three X in a row.',ticTacToe)],
+['memory','Games','Memory Match','Find all the pairs',play('Open two cards at a time.',memory)],
+['number-merge','Games','Number Merge','Slide and join numbers to 2048',play('Use arrow keys, WASD or the buttons.',merge)],
+['mole','Games','Whack the Mole','Tap fast for 30 seconds',play('Tap the mole before it moves.',mole)],
+['rps','Games','Rock Paper Scissors','Play against the computer',play('Choose rock, paper or scissors.',rps)],
 ['json-formatter','Developer','JSON formatter','Format, check and minify JSON',b=>textTool(b,'{"name":"AshokKits","free":true}',[['Format',s=>JSON.stringify(JSON.parse(s),null,2)],['Minify',s=>JSON.stringify(JSON.parse(s))]])],
 ['base64','Developer','Base64','Encode and decode text',b=>textTool(b,'Hello from AshokKits',[['Encode',s=>{let r='';new TextEncoder().encode(s).forEach(x=>r+=String.fromCharCode(x));return btoa(r)}],['Decode',s=>new TextDecoder().decode(Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0)))]])],
 ['url-encoder','Developer','URL encoder','Encode and decode link text',b=>textTool(b,'name=Ashok Kits&city=New Delhi',[['Encode',encodeURIComponent],['Decode',decodeURIComponent]])],
@@ -280,13 +465,33 @@ const TOOLS=[
 
 let cat='All',favs=[];
 try{favs=JSON.parse(localStorage.getItem('ak-favs'))||[]}catch(e){}
+const ICONS={'image-compress':'🗜️','image-resize':'📐','image-convert':'🔄','pdf-merge':'📚','pdf-split':'✂️','images-to-pdf':'🖼️','word-counter':'🔢','case-converter':'🔠','clean-lines':'🧹','run-html':'🌐','run-python':'🐍','run-js':'⚡','brick-breaker':'🧱',snake:'🐍',pong:'🏓','tic-tac-toe':'❌',memory:'🧠','number-merge':'🧮',mole:'🐹',rps:'✊','json-formatter':'🧾',base64:'🔐','url-encoder':'🔗',hash:'#️⃣',uuid:'🆔',password:'🔑',qr:'📱','unit-converter':'📏',emi:'🏦',gst:'🧮',percentage:'💯',age:'🎂'};
+ICONS['run-python']='🐉';ICONS.gst='💰';
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let i=0;i<90;i++){
+    const b=el('i',{className:'bit'});b.style.left=Math.random()*98+'vw';b.style.background=['#ff3da5','#ffd60a','#8be9ff','#c6ff3d','#6a2cff','#ff8a3d'][i%6];
+    document.body.append(b);
+    b.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${Math.random()*160-80}px,105vh) rotate(${Math.random()*900}deg)`}],{duration:1400+Math.random()*1400,delay:Math.random()*300,easing:'ease-in',fill:'forwards'}).onfinish=()=>b.remove();
+  }
+}
+const winning=new WeakSet();
+new MutationObserver(list=>{for(const m of list){
+  const n=m.target.nodeType===3?m.target.parentElement:m.target;
+  if(!n||!n.closest('.game'))continue;
+  if(n.matches('.cells button')){if(n.textContent){n.classList.remove('boing');void n.offsetWidth;n.classList.add('boing')}continue}
+  if(!n.matches('p'))continue;
+  const win=/You win|All pairs found|You made 2048|Time up/.test(n.textContent);
+  if(win&&!winning.has(n)){winning.add(n);confetti()}else if(!win)winning.delete(n);
+}}).observe($('#view'),{childList:true,subtree:true,characterData:true});
+
 function render(){
   const q=$('#q').value.toLowerCase();
   $('#cats').replaceChildren(...['All','Favourites',...new Set(TOOLS.map(t=>t[1]))].map(c=>{const b=el('button',{textContent:c,onclick:()=>{cat=c;render()}});b.setAttribute('aria-pressed',c===cat);return b}));
   const list=TOOLS.filter(([id,c,n,d])=>(cat==='All'||cat===c||(cat==='Favourites'&&favs.includes(id)))&&(n+' '+d+' '+c).toLowerCase().includes(q));
   $('#grid').replaceChildren(...list.map(([id,,n,d])=>{
     const on=favs.includes(id),s=el('button',{textContent:on?'★':'☆',className:on?'on':'',ariaLabel:(on?'Remove favourite ':'Add favourite ')+n,onclick:()=>{favs=on?favs.filter(x=>x!==id):[...favs,id];try{localStorage.setItem('ak-favs',JSON.stringify(favs))}catch(e){}render()}});
-    return el('div',{className:'item'},el('a',{href:'#'+id},el('h3',{textContent:n}),el('p',{textContent:d})),s)}));
+    return el('div',{className:'item'},el('a',{href:'#'+id},el('span',{className:'ico',textContent:ICONS[id]||'🧰',ariaHidden:'true'}),el('h3',{textContent:n}),el('p',{textContent:d})),s)}));
   if(!list.length)$('#grid').append(el('p',{textContent:cat==='Favourites'&&!q?'Tap the star on a tool to keep it here.':'No tool matches. Try another word.'}));
 }
 /* full screen and close for every result */
