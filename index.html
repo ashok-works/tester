@@ -180,6 +180,76 @@ async function toCanvas(file,width,clear){
 }
 const toBlob=(c,type,q)=>new Promise(r=>c.toBlob(r,type,q));
 const kb=n=>(n/1024).toFixed(1)+' KB';
+function screenRecorder(box) {
+  const out = el('div', { className: 'out' });
+  const preview = el('video', {
+    controls: true,
+    autoplay: true,
+    muted: true
+  });
+
+  preview.style.cssText =
+    'width:100%;max-width:600px;border-radius:12px;background:#222';
+
+  let recorder, stream, chunks = [], blob;
+
+  const start = button('Start Screen Recording', async () => {
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      out.textContent = 'Screen recording is not supported here. Open using HTTPS Chrome.';
+      return;
+    }
+
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: true,
+      audio: true
+    });
+
+    preview.srcObject = stream;
+    chunks = [];
+
+    recorder = new MediaRecorder(stream);
+
+    recorder.ondataavailable = e => {
+      if (e.data.size > 0) chunks.push(e.data);
+    };
+
+    recorder.onstop = () => {
+      blob = new Blob(chunks, {
+        type: recorder.mimeType || 'video/webm'
+      });
+
+      preview.srcObject = null;
+      preview.src = URL.createObjectURL(blob);
+
+      stream.getTracks().forEach(track => track.stop());
+
+      out.append(
+        button('Download Recording', () =>
+          save(blob, 'screen-recording.webm'), out)
+      );
+
+      out.firstChild.textContent = 'Recording completed!';
+    };
+
+    recorder.start();
+    out.firstChild.textContent = 'Recording in progress...';
+  }, out);
+
+  const stop = button('Stop Recording', () => {
+    if (recorder && recorder.state === 'recording') {
+      recorder.stop();
+    }
+  }, out);
+
+  box.append(
+    el('p', {
+      textContent: 'Record your screen and download the video.'
+    }),
+    preview,
+    el('div', { className: 'row' }, start, stop),
+    out
+  );
+}
 function imageTool(box,mode){
   const f=fileInput('image/*'),out=el('div',{className:'out'});
   const q=input(70,'number'),w=input(1080,'number'),t=select(['jpeg','png','webp']);
@@ -429,6 +499,8 @@ function rps(g){
 const play=(help,setup)=>box=>gameShell(box,help,setup);
 
 const TOOLS=[
+['screen-recorder','Utility','Screen Recorder',
+ 'Record your screen and download video',screenRecorder],
 ['image-compress','Image','Image compressor','Make photos smaller',b=>imageTool(b,'compress')],
 ['image-resize','Image','Image resizer','Change width, keep the shape',b=>imageTool(b,'resize')],
 ['image-convert','Image','Image converter','Switch between JPG, PNG and WebP',b=>imageTool(b,'convert')],
@@ -465,7 +537,7 @@ const TOOLS=[
 
 let cat='All',favs=[];
 try{favs=JSON.parse(localStorage.getItem('ak-favs'))||[]}catch(e){}
-const ICONS={'image-compress':'🗜️','image-resize':'📐','image-convert':'🔄','pdf-merge':'📚','pdf-split':'✂️','images-to-pdf':'🖼️','word-counter':'🔢','case-converter':'🔠','clean-lines':'🧹','run-html':'🌐','run-python':'🐍','run-js':'⚡','brick-breaker':'🧱',snake:'🐍',pong:'🏓','tic-tac-toe':'❌',memory:'🧠','number-merge':'🧮',mole:'🐹',rps:'✊','json-formatter':'🧾',base64:'🔐','url-encoder':'🔗',hash:'#️⃣',uuid:'🆔',password:'🔑',qr:'📱','unit-converter':'📏',emi:'🏦',gst:'🧮',percentage:'💯',age:'🎂'};
+const ICONS={ 'screen-recorder': '🎥','image-compress':'🗜️','image-resize':'📐','image-convert':'🔄','pdf-merge':'📚','pdf-split':'✂️','images-to-pdf':'🖼️','word-counter':'🔢','case-converter':'🔠','clean-lines':'🧹','run-html':'🌐','run-python':'🐍','run-js':'⚡','brick-breaker':'🧱',snake:'🐍',pong:'🏓','tic-tac-toe':'❌',memory:'🧠','number-merge':'🧮',mole:'🐹',rps:'✊','json-formatter':'🧾',base64:'🔐','url-encoder':'🔗',hash:'#️⃣',uuid:'🆔',password:'🔑',qr:'📱','unit-converter':'📏',emi:'🏦',gst:'🧮',percentage:'💯',age:'🎂'};
 ICONS['run-python']='🐉';ICONS.gst='💰';
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
